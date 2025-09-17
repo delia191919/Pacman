@@ -1,0 +1,198 @@
+\section{Despre Pacman}  % titlu principal
+
+\subsection{Introducere}  % subtitlu
+
+\par Acest proiect explorează crearea unui agent inteligent pentru jocul Pacman, care are capacitatea de a găsi căi optime printr-un labirint, fie pentru a ajunge la o locație specifică, fie pentru a colecta hrană în mod eficient. Obiectivul principal este implementarea și testarea unor algoritmi generali de căutare, care pot fi aplicați în diverse scenarii ale jocului Pacman.
+
+Agentul va trebui să navigheze prin labirinturi complexe, să evite obstacolele și să ia decizii rapide pentru a-și atinge scopul, fie că este vorba de atingerea unui punct țintă sau de colectarea întregii hrane într-un timp cât mai scurt. Proiectul oferă o oportunitate de a înțelege și aplica concepte fundamentale de inteligență artificială, precum:  % cele doua backslash-uri sunt pentru a trece la un rand nou
+
+% lista numerotata
+\begin{enumerate}
+    \item Căutarea în adâncime (DFS)
+    \item Căutarea în lățime (BFS)
+    \item Căutarea cu cost uniform (UCS)
+    \item Algoritmul A*
+    \item Găsirea tuturor colțurilor
+    \item Problema colțurilor: Euristică
+    \item Consumul tuturor punctelor de hrană
+    \item Reflex Agent
+    \item Minimax
+    \item Tăiere Alpha-Beta (Alpha-Beta Pruning)
+    \item Algoritmul Eight Puzzle
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering  % centrare imagine
+    \includegraphics[scale=1.6]{doc_ia/resources/pacman.jpg}  % scale este factorul de scalare al imaginii originale
+    \caption{Pacman, now with ghosts}  % titlu imagine
+    \label{fig:figura1} % label pentru referire
+\end{figure}
+% fig:figura1 este numele label-ului. Se putea folosi pur si simplu si "gigel", insa este o conventie ca label-urile
+% figurilor sa fie de forma "fig:nume_figura"
+
+
+
+
+
+\section{Algoritmi implementati}
+\subsection{Căutarea în adâncime (DFS)}
+\par Căutarea în Adâncime (Depth-First Search, DFS) este un algoritm de explorare a unui graf sau arbore, care încearcă să viziteze cât mai profund posibil fiecare ramură înainte de a face backtracking (revenirea la noduri anterioare pentru a explora alte ramuri).
+
+Algoritmul începe de la un nod de start și continuă explorarea recursivă a fiecărei ramuri până când ajunge la un nod fără succesori nevizitați (frunză) sau la starea obiectiv, moment în care face backtracking. Este implementat, de obicei, folosind o stivă pentru păstrarea nodurilor ce urmează a fi procesate.\\
+\par Implementarea in cod:
+\inputminted[linenos]{python}{code/dfs.py}
+ 
+\subsection{Căutarea în lățime (BFS)}
+\par Căutarea în Lățime (Breadth-First Search, BFS) este un algoritm de explorare a unui graf sau arbore, care vizitează nodurile în funcție de nivelurile lor de distanță față de nodul sursă (start), explorând mai întâi toate nodurile de la un nivel înainte de a trece la următorul.
+
+BFS este implementat folosind o coadă pentru a menține nodurile care urmează să fie procesate, asigurând astfel explorarea în ordine stratificată.\\
+\par Implementarea in cod:
+\inputminted[linenos]{python}{code/dfs.py}
+
+\subsection{Căutarea cu cost uniform (UCS)}
+\par Căutarea cu cost uniform (Uniform-Cost Search, UCS) este un algoritm de căutare utilizat pentru a găsi o cale optimă într-un graf sau arbore, luând în considerare costurile asociate muchiilor. UCS explorează nodurile în funcție de costul cumulativ minim al drumului de la nodul de start până la acel nod, extinzând mai întâi nodurile cu costurile cele mai mici.
+
+Algoritmul utilizează o coadă de priorități pentru a selecta următorul nod de extins, bazându-se pe costul total al drumului, și asigură că nodurile sunt procesate în ordine crescătoare a costului.\\
+\par Implementarea in cod:
+\inputminted[linenos]{python}{code/ucs.py}
+
+
+\subsection{Algoritmul A*} 
+\par Algoritmul A* este un algoritm de căutare informat utilizat pentru a găsi o cale optimă de la un punct inițial la un punct final (stare finală sau stare țintă). Este o combinație între căutarea cu cost uniform (Uniform Cost Search) și căutarea bazată pe euristică (Greedy Best-First Search). Acest algoritm ia în considerare atât costul acumulat al drumului de la starea inițială, cât și o estimare a costului rămas pentru a ajunge la țintă.\\
+\par Implementarea in cod:
+\inputminted[linenos]{python}{code/a.py}
+\subsection{Găsirea tuturor colțurilor}
+\par Algoritmul Corners Problem este un algoritm de cautare care viziteaza toate cele patru colțuri ale hărții pentru a obtine drumul cel mai scurt. Implementarea definește starea de început, succesorii și criteriul pentru starea finală.\\
+{\Large{\par Componente principale:}}
+\begin{enumerate}
+    \item Starea initiala: 
+    \par Este definită prin poziția de start a lui Pacman (în format (x, y)) și printr-un set de colțuri nevizitate.Colțurile sunt extrase automat din configurația hărții.
+    \item Funcția de succesor:
+    \par Returnează toate stările posibile după o mișcare validă a lui Pacman.
+Pentru fiecare direcție posibilă (sus, jos, stânga, dreapta), funcția verifică dacă mișcarea este validă și actualizează lista colțurilor nevizitate, dacă Pacman atinge un colț.
+\inputminted[linenos]{python}{code/corners.py}
+    \item Starea finală:
+\par Problema este rezolvată atunci când lista de colțuri nevizitate este goală, ceea ce înseamnă că Pacman a vizitat toate cele patru colțuri.
+\item Funcția de cost:
+\par Costul fiecărei mișcări este implicit setat la 1, astfel încât soluția optimă minimizează numărul total de mișcări.
+
+\end{enumerate}
+\subsection{Problema colțurilor: Euristică}
+\par Această euristică pentru problema CornersProblem este utilizată pentru a estima costul minim al călătoriei de la starea curentă până la o stare finală în care toate colțurile sunt vizitate.
+{\Large{\par Descrierea euristicii:}}
+{\Large {\par 1.Starea Problemei}}
+\begin{itemize}
+    \item \textbf{state[0]}: Reprezintă poziția curentă a agentului în cadrul problemei.
+    \item \textbf{state[1]}: Lista sau setul de colțuri care au fost deja vizitate.
+\end{itemize}
+\vspace{1em}
+{\Large {\par 2.Colțurile Neexplorate}}\\
+Se construiește o listă de colțuri neexplorate, numită \texttt{unvisitedCorners}. Acestea sunt colțurile din configurația problemei care nu se află în \texttt{state[1]}.\\
+\vspace{1em}
+\vspace{1em}
+\vspace{1em}
+\vspace{1em}
+{\Large {\par3.Estimarea Distanței}}\\
+Euristica ia în considerare distanțele Manhattan dintre poziția curentă și fiecare dintre colțurile neexplorate. 
+Distanța Manhattan este utilizată deoarece este simplă, rapidă și respectă constrângerile de mișcare pe grila specificată (deplasare doar pe orizontală și verticală).\\
+
+{\Large {4.Heuristică bazată pe cel mai apropiat și cel mai îndepărtat colț}}
+\begin{itemize}
+    \item \textbf{Cel mai apropiat colț (\textit{nearestDistance})}: Se determină colțul cel mai aproape de poziția curentă.
+    \item \textbf{Cel mai îndepărtat colț (\textit{farthestDistance})}: Se determină colțul cel mai departe de poziția curentă.
+\end{itemize}
+\inputminted[linenos]{python}{code/euristicacorners.py}
+{\Large {5.Combinație de distanțe}}
+\begin{itemize}
+    \item Dacă cel mai apropiat și cel mai îndepărtat colț coincid, euristica returnează doar distanța până la cel mai apropiat colț (\textit{nearestDistance}).
+    \item În caz contrar, euristica adaugă distanțele până la cel mai apropiat și cel mai îndepărtat colț (\textit{farthestDistance} + \textit{nearestDistance}).
+\end{itemize}
+
+
+\subsection{Consumul tuturor punctelor de hrană}
+\par Algoritmul „Consumul tuturor punctelor de hrană” (FoodSearchProblem) se bazează pe rezolvarea unei probleme de tip căutare în grafuri, în care agentul trebuie să găsească o cale care să-i permită să mănânce toate punctele de hrană într-un mediu dat. În acest tip de problemă, agentul se află într-un labirint sau pe o hartă cu puncte de hrană plasate în diferite locații, iar scopul este de a mânca toate punctele de hrană prin deplasarea într-un anumit număr de pași.
+\vspace{1em}
+{\Large {\par Descrierea Algoritmului „Consumul tuturor punctelor de hrană”:}}
+{\Large{\par 1.Reprezentarea Stării\\}}
+Fiecare stare a agentului este definită de poziția sa curentă pe hartă (de obicei, un punct într-o matrice bidimensională) și de setul de puncte de hrană rămase de consumat. În plus, poate fi necesar să se țină evidența punctelor de hrană deja consumate pentru a evita duplicarea acțiunilor.\\
+
+{\Large{\par 2.Definirea Acțiunilor}}\\
+Agentul poate face acțiuni de deplasare într-un număr de direcții (ex. sus, jos, stânga, dreapta). Atunci când agentul ajunge pe o celulă care conține un punct de hrană, aceasta este eliminată din setul de hrană disponibil.\\
+\inputminted[linenos]{python}{code/food.py}
+
+{\Large{\par 3.Obiectivul}}\\
+Scopul este de a ajunge într-o stare în care toate punctele de hrană au fost consumate, adică setul de hrană rămase este gol.\\
+
+{\Large{\par 4.Funcția de Cost}}\\
+Costul poate fi definit ca numărul de mișcări sau pași făcuți de agent pentru a ajunge de la o stare la alta. De obicei, în probleme de tip căutare, costul acțiunii este considerat 1, adică fiecare deplasare a agentului contează ca un pas.\\
+
+\subsection{Reflex Agent}
+\par ReflexAgent este un agent simplu care ia decizii pe baza evaluării stării curente a jocului și a acțiunilor legale disponibile. Evaluarea se face printr-o funcție care ia în considerare distanțele față de alimente și fantome, pentru a lua decizii rapide, dar nu foarte strategice. Această abordare este eficientă pentru jocuri de mici dimensiuni sau situații mai simple, dar poate fi îmbunătățită pentru jocuri mai complexe prin utilizarea unor algoritmi de căutare mai avansați, cum ar fi minimax sau alpha-beta pruning.\\
+\par Metoda evaluationFunction\\
+\par Această funcție este folosită pentru a evalua o stare a jocului, adică pentru a atribui un scor fiecărei acțiuni posibile. Aceasta primește starea curentă a jocului și o acțiune ca parametri și returnează un scor, unde un scor mai mare este considerat mai bun.
+\par Metoda de evaluare se bazează pe următoarele elemente:
+\begin{itemize}
+\item Poziția lui Pacman: După ce Pacman execută o acțiune, este evaluată noua sa poziție.
+\item Mâncarea rămasă: Se calculează distanțele de la Pacman la restul alimentelor și se acordă un punctaj mai mare pentru alimentele mai apropiate.
+\item Fantomele: Se calculează distanțele de la Pacman la fantome și se penalizează acțiunile care îl aduc prea aproape de o fantomă.
+\end{itemize}
+\vspace{1em}
+\vspace{1em}
+\vspace{1em}
+\par Implementare in cod:
+\inputminted[linenos]{python}{code/reflex.py}
+\subsection{Minimax}
+\par MinimaxAgent utilizează algoritmul Minimax pentru a lua decizii într-un joc de Pacman. Acesta explorează toate posibilitățile de acțiune pentru fiecare agent (Pacman și fantomele) până la o adâncime specificată și alege acțiunea care maximizează șansele de câștig pentru Pacman, ținând cont de faptul că fantomele vor încerca să minimizeze scorul lui Pacman.
+
+\par Algoritmul Minimax este mai performant decât un agent reflexiv, deoarece ia în considerare toate posibilele răspunsuri ale adversarului, dar și mai costisitor în termeni de timp de calcul, deoarece trebuie să analizeze mai multe stări și acțiuni.\\
+\vspace{1em}
+\vspace{1em}
+{\Large{\par Principiul Minimax:}}
+\begin{itemize}
+\item Maximizator (Pacman): Agentul Pacman încearcă să maximizeze scorul său, alegând acțiunea care duce la cel mai bun rezultat.
+
+\item Minimizator (Fantomele): Fiecare fantomă (agentul adversar) încearcă să minimizeze scorul lui Pacman, alegând acțiunea care îl pune pe Pacman într-o poziție mai puțin favorabilă.\\
+
+\end{itemize}
+{\Large{\par Metoda getAction}}
+\par Metoda getAction din cadrul clasei MinimaxAgent este responsabilă pentru alegerea acțiunii pe baza rezultatelor calculului Minimax. Aceasta explorează arborele de decizie, având în vedere adâncimea specificată și evaluarea fiecărei stări.
+\begin{itemize}
+\item minimax(state, depth, agentIndex): Aceasta este funcția recursivă care calculează scorul minim și maxim al unui stat în funcție de agentul care se află la rând. Este apelată recursiv pentru fiecare agent și pentru fiecare nivel de adâncime.
+\item La fiecare pas, agentul Pacman va căuta să maximizeze scorul, iar fantomele vor căuta să-l minimizeze.
+\inputminted[linenos]{python}{code/minmax.py}
+\end{itemize}
+\subsection{Tăiere Alpha-Beta (Alpha-Beta Pruning)}
+\par AlphaBetaAgent este un agent de căutare care implementează algoritmul alpha-beta pruning pentru a optimiza procesul de căutare a celor mai bune acțiuni. Algoritmul folosește valorile alpha și beta pentru a tăia ramuri inutile ale arborelui de decizie și pentru a economisi timp de calcul. Comparativ cu un agent Minimax standard, AlphaBetaAgent explorează mult mai puține stări, având aceleași rezultate, dar mai rapid, datorită acestei optimizări.
+
+\par Aceasta face ca algoritmul să fie mult mai eficient în jocuri cu mai mulți agenți sau într-o gamă largă de situații care necesită o căutare extinsă a arborelui.
+\par Alpha-beta pruning folosește două valori de limitare, alpha și beta, care sunt actualizate pe măsură ce arborele este explorat:
+\begin{itemize}
+\item Alpha reprezintă cel mai bun scor pe care maximizatorul (Pacman) l-ar putea obține până în acel punct.
+\item Beta reprezintă cel mai bun scor pe care minimizatorul (fantomele) l-ar putea obține până în acel punct.
+\end{itemize}
+\par Scopul este de a tăia ramuri întregi ale arborelui de căutare atunci când se știe că aceste ramuri nu vor influența decizia finală.\\
+{\Large{\par Metoda getAction}}
+\par Metoda getAction a agentului AlphaBetaAgent implementează căutarea folosind alpha-beta pruning. În această metodă, se calculează scorul pentru fiecare acțiune posibilă a lui Pacman și se selectează acea acțiune care maximizează scorul, având în vedere strategiile fantomelor (care vor minimiza scorul).
+\par Funcția recursivă alphaBeta este apelată pentru a explora arborii de decizie pentru fiecare agent și fiecare acțiune posibilă.
+\inputminted[linenos]{python}{code/alphaBetha.py}
+
+\subsection{Algoritmul Eight Puzzle}
+\par Algoritmul Eight Puzzle este un algoritm de rezolvare a problemei puzzle-ului cu 8 piese, în care scopul este să aranjezi piesele unui puzzle 3x3, începând de la o configurație aleatorie, astfel încât piesele să ajungă într-o ordine specifică. În acest puzzle, există 8 piese numerotate de la 1 la 8 și un spațiu gol (reprezentat de 0) care permite deplasarea pieselor adiacente.\\
+
+{\Large{\par Pașii algoritmului:}}
+\par 1.Reprezentarea stării: 
+\par Starea puzzle-ului este reprezentată de o matrice 3x3, unde fiecare element reprezintă o piesă (sau spațiul gol).\\
+\par 2.Mișcări legale:
+\par Piesa goală poate fi deplasată într-o direcție legală (sus, jos, stânga, dreapta) în funcție de poziția sa curentă.\\
+\par 3.Obiectivul:
+\par Rezolvarea puzzle-ului înseamnă că piesele trebuie să ajungă în următoarea configurație țintă:
+{\Large{\par[0, 1, 2]}}
+{\Large{\par[3, 4, 5]}}
+{\Large{\par[6, 7, 8]}}\\
+
+\par Algoritmul de căutare: Se folosește un algoritm de căutare, cum ar fi A (A-star)**, pentru a găsi secvența de mișcări care transformă configurația inițială în configurația țintă. A utilizează o funcție de evaluare f(n) = g(n) + h(n), unde:
+\begin{itemize}
+\item g(n) este costul (numărul de mișcări efectuate până la starea curentă),
+\item h(n) este o estimare a distanței rămase până la soluție (în cazul acestui puzzle, se folosește adesea heuristica Manhattan Distance).
+\end{itemize}
+\inputminted[linenos]{python}{code/puzzle.py}
