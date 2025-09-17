@@ -1,0 +1,1 @@
+ Acest proiect exploreaza crearea unui agent inteligent pentru jocul Pacman, care are capacitatea de a gasi cai optime printr-un labirint, fie pentru a ajunge la o locatie specifica, fie pentru a colecta hrana ın mod eficient. Obiectivul principal este implementarea si testarea unor algoritmi generali de cautare, care pot fi aplicati ın diverse scenarii ale jocului Pacman.
